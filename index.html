@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Two Up</title>
+<meta name="description" content="Add borders to your photos, pair them and get them ready for Instagram.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Two Up"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4b3c0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#35101f" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Abril+Fatface&family=Bebas+Neue&family=Caveat:wght@700&family=Cormorant+Garamond:ital,wght@1,600&family=Montserrat:wght@700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@600&family=Space+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4b3c0,#35101f);--ink:light-dark(#3b0a1b,#ffe3e9);--soft:light-dark(#f9d0d8,#50203a);--panel:light-dark(#fde9ed,#240914);--go:light-dark(#a3123f,#ff8fa8);--on:light-dark(#fff,#35101f);--post:light-dark(#fff,#0c0c0c);--pt:light-dark(#111,#f5f5f5);--dim:light-dark(#666,#a5a5a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.3 "Familjen Grotesk",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+main{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+button,.pick{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px;padding:6px 14px;background:var(--soft);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+button:active,.pick:active{opacity:.7}
+.go{background:var(--go)!important;color:var(--on)!important;font-weight:700}
+:focus-visible,.pick:focus-within,label:has(:focus-visible){outline:3px solid var(--go);outline-offset:2px}
+header{display:flex;gap:8px;padding:10px 16px 8px;width:100%;max-width:620px;margin:auto}
+label input[type=radio]{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#info [aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#auto,#all{border-radius:14px;min-height:50px;font-weight:700;white-space:nowrap}#auto{margin-right:auto}
+#save{border-radius:14px;min-height:50px;min-width:104px;white-space:nowrap}
+#bulk h2{margin:0 0 10px;font-size:22px}#bulk progress{width:100%;height:12px;accent-color:var(--go)}#bulk p{margin:8px 0 14px}#bulk ol{margin:8px 0 14px;padding-left:22px;display:grid;gap:4px}#bulk summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#bulk button{margin-top:8px}
+#save:disabled{opacity:.6}
+#view{display:grid;place-items:center;overflow:hidden;padding:4px 0 10px}
+#post{background:var(--post);color:var(--pt);border-radius:14px;overflow:hidden;box-shadow:0 10px 28px #3b0a1b38;font-family:system-ui,sans-serif;font-weight:400;font-size:14px}
+#who{display:flex;align-items:center;gap:9px;height:48px;padding:0 12px}
+#who i{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f7c86a,#e0705c 60%,#523a63)}
+#name{flex:1;font:600 16px system-ui,sans-serif;height:44px;color:inherit;background:none;border:0;padding:0;outline-offset:-4px;-webkit-user-select:text;user-select:text}
+#pic{position:relative}
+#stage{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#stage::-webkit-scrollbar{display:none}
+#stage canvas{flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:block}
+#count{position:absolute;right:10px;top:10px;background:#121212b8;color:#fff;border-radius:20px;padding:4px 10px;font-size:13px;pointer-events:none}
+#acts{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:42px;padding:0 12px}
+#acts svg{width:24px;height:24px;margin-right:12px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+#acts svg:last-child{margin:0}#acts>:last-child{text-align:right}#acts span{white-space:nowrap}
+#dots{display:flex;gap:4px}#dots b{width:6px;height:6px;border-radius:3px;background:var(--dim);opacity:.45}#dots b.on{background:#0095f6;opacity:1}
+#panel{background:var(--panel);height:138px;border-radius:20px 20px 0 0;padding:10px 0 4px;display:grid;align-content:center;overflow:hidden}
+#panel.tall{height:198px}
+#panel section{width:100%;max-width:620px;margin:auto;display:grid;gap:4px}
+.rail{display:flex;gap:6px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.rail::before,.rail::after{content:"";margin:auto}
+.opt{position:relative;flex:none;width:68px;text-align:center;font-size:14px;border-radius:12px;padding:6px 2px;display:grid;gap:6px;justify-items:center;cursor:pointer}
+.opt:has(:checked){background:var(--ink);color:var(--panel)}
+.opt em{height:48px;display:grid;place-items:center}
+.opt em b{display:block;border:2px solid currentColor;border-radius:3px}
+.opt small{display:block;font-size:13px;opacity:.8}
+#styles canvas{width:44px;height:48px;border-radius:3px}
+#cols .opt{width:62px}#cols em b{width:42px;height:42px;border-radius:50%;border:2px solid #8886;background-size:cover}
+#custom{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sl{display:flex;align-items:center;gap:12px;padding:0 20px}.sl span{width:100px;flex:none}.sl output{width:36px;text-align:right}
+input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--go);touch-action:pan-y}
+#info button{padding:6px 11px;flex:none}
+#strip button,#strip .pick{flex:none;padding:0;width:64px;height:64px;border-radius:10px;overflow:hidden}
+#strip .duo{display:flex;gap:4px;flex:none;background:var(--ink);padding:4px;margin:-4px 0;border-radius:13px}
+#strip .pick{font-size:30px;background:var(--soft)}
+#strip canvas{width:100%;height:100%;pointer-events:none}
+#strip [aria-pressed=true]{outline:4px solid var(--go);outline-offset:-4px}
+#info{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;min-height:44px;font-size:15px;text-align:center}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+#first{margin:0 16px;min-height:56px;font-size:19px}
+#txt{display:flex;gap:8px;align-items:center;padding:0 16px}
+#words{flex:1;height:44px;resize:none;border:0;border-radius:12px;padding:11px 14px;background:var(--soft);color:inherit;font:16px/22px system-ui,sans-serif;-webkit-user-select:text;user-select:text}#words::placeholder{color:inherit;opacity:.7}
+.ink{position:relative;flex:none;width:40px;height:44px;display:grid;place-items:center;border-radius:12px;cursor:pointer}
+.ink b{width:30px;height:30px;border-radius:50%;border:2px solid #8886;display:grid;place-items:center;font-size:13px}.ink:has(:checked) b{outline:3px solid var(--go);outline-offset:2px}
+.ink input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.font{position:relative;flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px;white-space:nowrap;cursor:pointer}.font:has(:checked){background:var(--ink);color:var(--panel)}
+#grab{position:absolute;border:2px dashed #fff;outline:1px dashed #0008;border-radius:6px;touch-action:none;cursor:move}
+nav{background:var(--panel);border-top:1px solid var(--soft);padding-bottom:6px}
+nav div{display:flex;max-width:620px;margin:auto}
+nav button{flex:1;background:none;flex-direction:column;gap:3px;font-size:13px;min-height:56px;padding:4px 0;border-radius:0;opacity:.75;outline-offset:-3px}
+nav button[aria-selected=true]{color:var(--go);opacity:1;font-weight:700}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+dialog{border:0;padding:16px;border-radius:16px;background:var(--bg);color:var(--ink);width:min(94vw,560px);max-height:92vh}
+dialog img{display:block;max-width:100%;max-height:66vh;margin:12px auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+dialog button{width:100%}
+header{padding-top:max(10px,env(safe-area-inset-top))}
+nav{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 10px))}
+main{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+</style></head><body>
+<main>
+<h1>Border or pair photos for Instagram</h1>
+<header><button id="auto">Auto pair</button><button id="all" hidden>Save all</button><button id="save" class="go" hidden>Save</button></header>
+<div id="view"><div id="post">
+<div id="who"><i></i><input id="name" aria-label="Your Instagram name" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="your name"></div>
+<div id="pic"><div id="stage" tabindex="0" role="group" aria-label="Post preview"></div><span id="count"></span><div id="grab" tabindex="0" role="button" aria-label="Move text. Drag it, or use the arrow keys" hidden></div></div>
+<div id="acts" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.500 2.500 12 2.500 8.600A5 5 0 0 1 12 6.500a5 5 0 0 1 9.500 2.100c0 3.400-2.500 6.900-9.500 11.900z"/></svg><svg viewBox="0 0 24 24"><path d="M20.500 20.500l-1.300-4.300a9 9 0 1 0-3.200 3.100z"/></svg><svg viewBox="0 0 24 24"><path d="M21.500 3L2.500 9.500l8 4 4 8zM10.500 13.500L21.500 3"/></svg></span><span id="dots"></span><span><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-6-7 6z"/></svg></span></div>
+</div></div>
+<div id="panel">
+<section id="p-photos" role="tabpanel"><div id="strip" class="rail" hidden></div><label class="pick go" id="first">Choose photos<input type="file" id="files" accept="image/*" multiple></label><div id="info"><span id="note" role="status"></span><button id="turn" hidden></button><button id="sq-row" hidden>Side by side</button><button id="sq-col" hidden>Stacked</button><button id="sq-one" hidden>Single</button><button id="dir" hidden>Stack</button><button id="swap" hidden>Swap</button><button id="split" hidden>Split</button><button id="remove" hidden>Remove</button><button id="unpair" hidden>Unpair all</button><button id="clear" hidden>Start over</button></div></section>
+<section id="p-shape" role="tabpanel"><div id="shapes" class="rail"></div></section>
+<section id="p-border" role="tabpanel"><label class="sl"><span id="bl">Border</span><input type="range" id="border" min="0" max="20" step="0.5"><output id="bo"></output></label><label class="sl" id="gaprow"><span>Between</span><input type="range" id="gap" min="0" max="20" step="0.5"><output id="go"></output></label></section>
+<section id="p-style" role="tabpanel"><div id="styles" class="rail"></div></section>
+<section id="p-text" role="tabpanel"><div id="txt"><textarea id="words" rows="1" maxlength="200" aria-label="Text on this photo" placeholder="Type text for this photo"></textarea></div><div id="fonts" class="rail"></div><label class="sl"><span>Text size</span><input type="range" id="tsize" min="2" max="25" step="0.5"><output id="to"></output></label></section>
+<section id="p-colour" role="tabpanel"><div id="cols" class="rail"></div><div id="blurs"><label class="sl"><span>Blur</span><input type="range" id="blur" min="0" max="100"><output id="uo"></output></label><label class="sl"><span>Brightness</span><input type="range" id="light" min="-100" max="100" step="5"><output id="lo"></output></label></div></section>
+</div>
+<nav><div role="tablist" id="tabs"></div></nav>
+</main>
+<dialog id="bulk" aria-labelledby="bulkh"><h2 id="bulkh">Save all</h2><progress id="bulkp" value="0"></progress><p id="bulkt" role="status"></p>
+<details id="how"><summary>Send them straight to Photos on iPhone</summary>
+<p>Set this up once in Apple's Shortcuts app:</p>
+<ol><li>Tap + to make a new shortcut and name it Save all to Photos.</li><li>Open its details (the i button) and turn on Show in Share Sheet.</li><li>Add the action Extract Archive. It should say Shortcut Input.</li><li>Add the action Save to Photo Album below it.</li></ol>
+<p>After that, tap Save all here, then pick Save all to Photos in the share menu.</p>
+<p>Without the shortcut: choose Save to Files, tap the zip in Files to open it, select all the photos, then Share and save them.</p></details>
+<button id="bulkgo" class="go">Save all</button><button id="bulkx">Close</button></dialog>
+<dialog id="hold"><strong>Touch and hold the photo, then tap Save to Photos</strong><img id="holdimg" alt="Finished photo"><button id="holdok" class="go">Done</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const TABS=[['photos','Photos','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-6 4 4 3-3 4 5"/>'],['shape','Shape','<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M2 8v8M22 8v8"/>'],['border','Size','<rect x="3" y="3" width="18" height="18" rx="1"/><rect x="8" y="8" width="8" height="8"/>'],['style','Style','<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M7 6h10v9H7z"/>'],['colour','Colour','<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'],['text','Text','<path d="M5 8V5h14v3M12 5v14M9 19h6"/>']];
+// Instagram takes feed photos from 3:4 (tall) to 1.91:1 (wide). 0 means work it out from the photos, inside that range.
+const WIDE=1080/566;
+const SHAPES=[['auto','Auto','Fits photos',0],['4:5','4:5','Portrait',4/5],['3:4','3:4','Tall',3/4],['1:1','1:1','Square',1],['wide','1.91:1','Landscape',WIDE]];
+const STYLES=[['clean','Clean'],['round','Rounded'],['line','Line'],['shadow','Shadow'],['print','Polaroid']];
+const COLS=[['#ffffff','White'],['#000000','Black'],['blur','Blur'],['match','Match'],['#f5efe3','Cream'],['#d9d9d6','Grey'],['#f6c9d3','Pink'],['#bcd3e8','Blue'],['#c9d6bd','Sage'],['custom','Pick']];
+const FONTS=[['Modern','700','Montserrat','sans-serif'],['Elegant','600','Playfair Display','serif'],['Handwritten','700','Caveat','cursive'],['Tall','400','Bebas Neue','sans-serif'],['Italic','italic 600','Cormorant Garamond','serif'],['Bold','400','Abril Fatface','serif'],['Script','400','Pacifico','cursive'],['Marker','400','Permanent Marker','cursive'],['Typewriter','400','Space Mono','monospace']];
+const INKS=[['auto','Automatic text colour'],['#ffffff','White text'],['#000000','Black text'],['custom','Pick a text colour']];
+const OUT=2160; // twice Instagram's 1080 px width, so it scales down cleanly
+let S={border:5,gap:3,style:'clean',col:'#ffffff',blur:45,light:0,font:'Modern',tsize:8,ink:'auto',inkc:'#e4572e',custom:'#e4572e',name:'',shape:'4:5'};
+try{const o=JSON.parse(localStorage.getItem('photo-border'));if(o){S={...S,...o};if(typeof S.shape!=='string')S.shape='4:5'}}catch{}
+let posts=[],real=false,paired=false,offer='',sq='',sel=null,cur=0,saved=new Set(),ver=0,cache=new Map(),busy=false,loading='',msg='',tab='photos';
+let dl=null;const dlReady=(async()=>{try{dl=await window.claude?.use('downloads')||null}catch{}return dl})();
+
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const foot=(W,H)=>S.style==='print'?Math.min(W,H)*.11:0; // deeper bottom edge
+const auto=()=>S.shape==='auto';
+// Two photos in a post: true when one sits above the other
+function stacked(post,R){
+  const [a,b]=post.ph;if(!b)return false;if(post.dir)return post.dir==='col';
+  if(a.r<=1&&b.r<=1)return false;                 // two verticals go side by side
+  if(a.r>1&&b.r>1)return !R||R<=1;                // two horizontals stack in tall and square posts
+  if(!R||auto()&&post===posts[0])return false;
+  return R<=1                                     // one of each: stack when tall
+}
+function ratio(){ // one shape for every slide, as Instagram uses in a carousel
+  const v=SHAPES.find(s=>s[0]===S.shape)?.[3];if(v)return v;
+  const p=posts[0],n=p.ph.length,col=stacked(p),sum=p.ph.reduce((a,x)=>a+(col?1/x.r:x.r),0);let r=1;
+  for(let i=0;i<12;i++){const s=Math.min(1,1/r),m=s*S.border/100,gp=s*S.gap/100*(n-1),H=(col?(1-2*m)*sum+gp:(1-2*m-gp)/sum)+2*m+foot(1,1/r);r=Math.min(WIDE,Math.max(.75,1/H))}
+  return r
+}
+function cover(g,s,x,y,w,h){const q=Math.max(w/s.width,h/s.height);g.drawImage(s,x+(w-s.width*q)/2,y+(h-s.height*q)/2,s.width*q,s.height*q)}
+function box(g,x,y,w,h,r){g.beginPath();r?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
+// Photos are always placed whole: nothing is cropped. prevs are the small copies, used for backgrounds.
+function compose(srcs,post,W,R){
+  const prevs=post.ph.map(p=>p.prev),ratios=post.ph.map(p=>p.r),col=stacked(post,R);
+  const H=Math.round(W/R),u=Math.min(W,H),m=u*S.border/100,gap=u*S.gap/100,ft=foot(W,H),n=ratios.length,sum=ratios.reduce((a,r)=>a+(col?1/r:r),0),gaps=gap*(n-1);
+  const c=canvas(W,H),g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  if(S.col==='blur'){g.drawImage(blurred(post,prevs,ratios,col,R,W>1000?1200:480),0,0,W,H);grain(g,W,H)}
+  else if(S.col==='match'){
+    const q=canvas(64*R,64),k=q.getContext('2d');spread(k,prevs,ratios,col,q.width,q.height);
+    const d=k.getImageData(0,0,q.width,q.height).data,t=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)t[j]+=d[i+j];
+    g.fillStyle=`rgb(${t.map(v=>Math.round(v/(d.length/4))).join()})`;g.fillRect(0,0,W,H)
+  }else{g.fillStyle=S.col==='custom'?S.custom:S.col;g.fillRect(0,0,W,H)}
+  const iw=W-2*m,ih=H-2*m-ft,side=Math.max(1,col?Math.min(iw,(ih-gaps)/sum):Math.min(ih,(iw-gaps)/sum)); // shared width when stacked, shared height when side by side
+  let x=(W-(col?side:side*sum+gaps))/2,y=(H-ft-(col?side*sum+gaps:side))/2;
+  ratios.forEach((r,i)=>{
+    const bw=col?side:side*r,h=col?side/r:side,rad=S.style==='round'?u*.035:0;
+    if(S.style==='shadow'){g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=u*.035;g.shadowOffsetY=u*.012;g.fillStyle='#000';g.fillRect(x+1,y+1,bw-2,h-2);g.restore()}
+    g.save();if(rad){box(g,x,y,bw,h,rad);g.clip()}g.drawImage(srcs[i],x,y,bw,h);g.restore();
+    if(S.style==='line'){const l=u*.004,o=u*.01;g.strokeStyle=lineCol();g.lineWidth=l;g.strokeRect(x-o,y-o,bw+2*o,h+2*o)}
+    col?y+=h+gap:x+=bw+gap});
+  write(g,post,W,H,u,m+ft,col?y-gap:y+side);
+  return c
+}
+// Fills a background with the post's own photos, each behind its own half
+function spread(k,prevs,ratios,col,w,h){
+  const f=ratios.map(r=>col?1/r:r),t=f.reduce((a,b)=>a+b,0);let o=0;
+  prevs.forEach((p,i)=>{const q=f[i]/t;col?cover1(k,p,0,h*o,w,h*q):cover1(k,p,w*o,0,w*q,h);o+=q})
+}
+// Text belongs to a photo, so it survives pairing and splitting
+const words=post=>post.ph.find(p=>p.text?.t)?.text;
+const fontOf=px=>{const f=FONTS.find(f=>f[0]===S.font)||FONTS[0];return `${f[1]} ${px}px "${f[2]}", ${f[3]}`};
+function write(g,post,W,H,u,low,base){
+  const o=words(post);post.box=null;if(!o||!o.t.trim())return;
+  const px=u*S.tsize/100,lh=px*1.18;g.font=fontOf(px);g.textAlign='center';g.textBaseline='middle';
+  const lines=[];for(const para of o.t.trim().split('\n')){let l='';for(const w of para.split(' ')){const n=l?l+' '+w:w;if(l&&g.measureText(n).width>W*.92){lines.push(l);l=w}else l=n}lines.push(l)}
+  const w=Math.min(W,Math.max(...lines.map(l=>g.measureText(l).width))),h=lines.length*lh;
+  const at=(v,half,all)=>half*2>=all?all/2:Math.min(all-half,Math.max(half,v)); // stays inside the picture
+  const cx=at((o.x??.5)*W,w/2,W),cy=at(o.y==null?(S.style==='print'?H-low/2:base-h/2-u*.03):o.y*H,h/2,H);
+  let c=S.ink==='custom'?S.inkc:S.ink;
+  if(c==='auto'){const t=canvas(8,8),k=t.getContext('2d');k.drawImage(g.canvas,cx-w/2,cy-h/2,Math.max(1,w),h,0,0,8,8);const d=k.getImageData(0,0,8,8).data;let v=0;for(let i=0;i<256;i+=4)v+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;c=v/64>150?'#111111':'#ffffff'}
+  g.fillStyle=c;lines.forEach((l,i)=>g.fillText(l,cx,cy-h/2+lh*(i+.5),W*.98));
+  post.box=[(cx-w/2)/W,(cy-h/2)/H,w/W,h/H]
+}
+function place(){ // the dashed box that moves the text
+  const s=$('stage'),b=posts[cur]?.box,on=tab==='text'&&b,e=$('grab');e.hidden=!on;if(!on)return;
+  const w=s.clientWidth,h=s.clientHeight,pw=Math.max(44,b[2]*w+12),ph=Math.max(44,b[3]*h+4);
+  e.style.cssText=`left:${(b[0]+b[2]/2)*w-pw/2+cur*w-s.scrollLeft}px;top:${(b[1]+b[3]/2)*h-ph/2}px;width:${pw}px;height:${ph}px`
+}
+let uid=0;
+// A true blur done on the pixels, since Safari has no canvas blur. q is the working size in pixels.
+function blurred(post,prevs,ratios,col,R,q){
+  const key=[R,col,S.blur,S.light,q,...post.ph.map(p=>p.id??=++uid)].join();if(post.bg?.key===key)return post.bg.c;
+  const amt=.002+.11*(S.blur/100)**1.6,long=Math.round(Math.min(q,Math.max(200,18/amt))),w=Math.round(R>1?long:long*R),h=Math.round(R>1?long/R:long);
+  const c=canvas(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';spread(g,prevs,ratios,col,w,h);
+  const im=g.getImageData(0,0,w,h),d=im.data,rad=Math.max(1,Math.round(long*amt)),b=S.light/100;let a=new Float32Array(w*h*3),z=new Float32Array(w*h*3);
+  for(let i=0,j=0;j<a.length;i+=4){a[j++]=d[i];a[j++]=d[i+1];a[j++]=d[i+2]}
+  const pass=(src,dst,n,m,sn,sm)=>{for(let y=0;y<m;y++)for(let ch=0;ch<3;ch++){const o=y*sm+ch,last=o+(n-1)*sn;let t=src[o]*(rad+1);for(let i=1;i<=rad;i++)t+=src[Math.min(last,o+i*sn)];
+    for(let x=0,p=o;x<n;x++,p+=sn){dst[p]=t/(2*rad+1);t+=src[x+rad+1<n?p+(rad+1)*sn:last]-src[x>=rad?p-rad*sn:o]}}};
+  if(S.blur>0)for(let i=0;i<3;i++){pass(a,z,w,h,3,w*3);pass(z,a,h,w,w*3,3)} // three box blurs look like a lens blur
+  const gain=b<0?1+.85*b:1+.5*b,lift=b>0?.5*b:0;
+  for(let i=0,j=0;j<a.length;i+=4)for(let ch=0;ch<3;ch++){const v=Math.min(255,a[j++]*gain);d[i+ch]=v+(255-v)*lift+Math.random()-.5}
+  g.putImageData(im,0,0);post.bg={key,c};return c
+}
+let speck=null; // a trace of grain stops smooth areas showing bands
+function grain(g,W,H){
+  if(!speck){speck=canvas(256,256);const k=speck.getContext('2d'),im=k.createImageData(256,256);for(let i=0;i<im.data.length;i+=4){im.data[i]=im.data[i+1]=im.data[i+2]=Math.random()<.5?0:255;im.data[i+3]=Math.random()*7}k.putImageData(im,0,0)}
+  g.fillStyle=g.createPattern(speck,'repeat');g.fillRect(0,0,W,H)
+}
+function cover1(k,p,x,y,w,h){k.save();k.beginPath();k.rect(x,y,w,h);k.clip();cover(k,p,x,y,w,h);k.restore()}
+function lineCol(){const c=S.col==='custom'?S.custom:S.col;if(c[0]!=='#')return '#fff';const v=parseInt(c.slice(1),16);return (v>>16)*.3+(v>>8&255)*.59+(v&255)*.11>120?'#111':'#fff'}
+// Made-up scenes shown until real photos are chosen
+function scene(k){
+  const c=canvas(600,800),g=c.getContext('2d'),gr=(a,b,y0,y1)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+  const hill=(col,y,a,p)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,800);for(let x=0;x<=600;x+=10)g.lineTo(x,y+Math.sin(x/600*5+p)*a+Math.sin(x/600*11+p)*a*.3);g.lineTo(600,800);g.fill()};
+  g.fillStyle=k?gr('#123a63','#f2a36b',0,520):gr('#f7c86a','#ef7d5a',0,480);g.fillRect(0,0,600,800);
+  g.fillStyle=k?'#ffe9c4':'#fff3d0';g.beginPath();g.arc(k?410:220,k?210:330,k?46:80,0,7);g.fill();
+  if(k){hill('#8a5a78',430,60,1);hill('#523a63',530,55,3);hill('#241d3f',660,40,5)}
+  else{g.fillStyle=gr('#e0705c','#1d4e68',470,800);g.fillRect(0,470,600,330);g.fillStyle='#ffe3ac';for(let i=0;i<11;i++){const w=150-i*9;g.fillRect(220-w/2+Math.sin(i*2)*16,484+i*24,w,5)}g.fillStyle='#17303f';g.beginPath();g.moveTo(380,560);g.lineTo(520,560);g.lineTo(495,590);g.lineTo(405,590);g.fill();g.beginPath();g.moveTo(446,550);g.lineTo(446,400);g.lineTo(515,550);g.fill()}
+  return c
+}
+
+const samples=[scene(0),scene(1)].map(c=>({prev:c,r:c.width/c.height}));
+const flat=()=>posts.flatMap(p=>p.ph),home=p=>posts.findIndex(x=>x.ph.includes(p));
+const demo=()=>{real=false;paired=false;sq='';for(const p of samples)delete p.text;posts=samples.map(p=>({ph:[p]}))};demo();
+// Pairs what suits the shape: horizontals in tall posts, verticals in wide ones, like with like otherwise.
+// Posts marked hand were paired or split by the person, so they stay as they are.
+function pairUp(){
+  const R=auto()?1:ratio(),square=S.shape==='1:1',want=r=>square&&sq==='one'?false:R<1?r>1:R>1?r<=1:true,out=[],wait={};let made=0;
+  for(const q of posts){if(q.hand){out.push(q);continue}
+    for(const p of q.ph){const k=p.r>1;if(!want(p.r)){out.push({ph:[p]});continue}
+      if(wait[k]){wait[k].ph.push(p);if(square&&sq)wait[k].dir=sq;wait[k]=null;made++}else out.push(wait[k]={ph:[p]})}}
+  posts=out;return made
+}
+function join(a,b){ // a keeps its place, former partners become single
+  const out=[];for(const p of posts){if(!p.ph.includes(a)&&!p.ph.includes(b)){out.push(p);continue}
+    if(p.ph.includes(a))out.push({ph:[a,b],hand:true});for(const x of p.ph)if(x!==a&&x!==b)out.push({ph:[x]})}
+  posts=out
+}
+
+async function open(file){
+  const u=URL.createObjectURL(file);
+  try{const im=new Image();im.src=u;await im.decode();if(!im.naturalWidth)throw 0;return im}finally{setTimeout(()=>URL.revokeObjectURL(u),20000)}
+}
+async function add(files){
+  let bad=0,k=0;const got=[];
+  for(const f of files){
+    loading=`Opening ${++k} of ${files.length}`;info();
+    try{const im=await open(f),q=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight)),r=im.naturalWidth/im.naturalHeight,c=canvas(im.naturalWidth*q,im.naturalHeight*q),g=c.getContext('2d');
+      g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);im.src='';got.push({file:f,prev:c,r})}catch{bad++}
+  }
+  loading='';if(got.length){if(!real){const keepPair=paired;posts=[];real=true;paired=keepPair}posts.push(...got.map(p=>({ph:[p]})));if(paired)pairUp()}sel=null;offer='';msg=bad?`${bad} ${bad>1?'files':'file'} couldn't be opened here.`:'';change();strip()
+}
+function change(one){
+  ver++;one===true?saved.delete(cur):saved.clear();cache.clear();draw();
+  clearTimeout(change.t);change.t=setTimeout(()=>{draw(true);if(real&&posts[cur])make(cur).catch(()=>{});keep()},300)
+}
+const soon=one=>{cancelAnimationFrame(change.f);change.f=requestAnimationFrame(()=>change(one))};
+function keep(){try{localStorage.setItem('photo-border',JSON.stringify(S))}catch{}}
+function fit(){ // the mockup is as large as the space allows
+  const v=$('view'),r=ratio(),w=Math.floor(Math.max(110,Math.min(v.clientWidth-24,560,(v.clientHeight-108)*r)));
+  $('post').style.width=w+'px';$('dots').hidden=w<230;$('stage').style.height=w/r+'px';const s=$('stage');s.scrollLeft=cur*s.clientWidth;place()
+}
+function draw(all){
+  const st=$('stage'),n=posts.length,R=ratio();cur=Math.min(cur,n-1);
+  while(st.children.length>n)st.lastChild.remove();while(st.children.length<n){const c=canvas(1,1);c.setAttribute('role','img');st.append(c)}
+  posts.forEach((g,i)=>{if(!all&&Math.abs(i-cur)>1)return;const c=st.children[i],o=compose(g.ph.map(x=>x.prev),g,720,R);c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0);c.setAttribute('aria-label',`Post ${i+1} of ${n}`)});
+  fit();const duo=posts.some(p=>p.ph[1]);$('gaprow').hidden=!duo;$('bl').textContent=duo?'Outside':'Border';$('bo').value=S.border;$('go').value=S.gap;bar();info()
+}
+function bar(){
+  const t=words(posts[cur])?.t||'';if($('words').value!==t)$('words').value=t;
+  const n=posts.length;
+  $('count').textContent=`${saved.has(cur)?'Saved ':''}${cur+1}/${n}`;$('count').hidden=n<2;
+  $('dots').innerHTML=n>1&&n<=12?Array.from({length:n},(_,i)=>`<b class="${i===cur?'on':''}"></b>`).join(''):'';
+  const b=$('save');b.hidden=!real;$('all').hidden=!real||n<2;$('all').disabled=busy;b.disabled=busy;
+  b.textContent=busy?'Saving':saved.has(cur)?(saved.size===n?(n>1?'All saved':'Saved'):'Save again'):n>1?`Save ${cur+1} of ${n}`:'Save'
+}
+function info(){
+  const post=sel&&posts[home(sel)],duo=post&&post.ph[1],show={first:!real,strip:real,turn:offer==='wide'||offer==='tall','sq-row':offer==='sq','sq-col':offer==='sq','sq-one':offer==='sq',unpair:real&&!sel&&!offer&&posts.some(p=>p.ph[1]),dir:duo,swap:duo,split:duo,remove:sel,clear:real&&!sel&&!offer};
+  for(const k in show)$(k).hidden=!show[k];
+  $('turn').textContent=offer==='tall'?'Use portrait':'Use landscape';for(const k of ['row','col','one'])$('sq-'+k).setAttribute('aria-pressed',sq===k);
+  if(duo)$('dir').textContent=stacked(post,ratio())?'Side by side':'Stack';
+  $('note').textContent=loading||msg||(!real?'Pick as many as you like. Showing sample pictures.':offer==='sq'?'Square fits either way':duo?'':sel?(flat().length>1?'Now tap its partner':''):flat().length>1?'Tap two photos to pair them':'')
+}
+let inp=$('files');
+function strip(){
+  const thumb=(p,i)=>{const b=document.createElement('button'),w=Math.round(64*Math.min(1.5,Math.max(.7,p.r))),c=canvas(w*2,128);cover(c.getContext('2d'),p.prev,0,0,w*2,128);b.style.width=w+'px';b.append(c);b.setAttribute('aria-label',`Photo ${i+1}`);b.setAttribute('aria-pressed',p===sel);b.onclick=()=>tap(p);return b};
+  let k=0;const kids=real?posts.map(g=>{const t=g.ph.map(p=>thumb(p,k++));if(!t[1])return t[0];const d=document.createElement('div');d.className='duo';d.append(...t);return d}):[];
+  const l=document.createElement('label');l.className='pick';l.append('+');
+  if(real){l.append(inp);inp.setAttribute('aria-label','Add more photos');kids.push(l)}else{$('first').append(inp);inp.removeAttribute('aria-label')}
+  const x=$('strip').scrollLeft;$('strip').replaceChildren(...kids);$('strip').scrollLeft=x
+}
+function tap(p){
+  msg='';offer='';const post=sel&&posts[home(sel)];
+  if(sel===p)sel=null;
+  else if(!sel||post.ph[1]){sel=p;go(home(p))}      // nothing chosen yet, or the chosen one already has a partner
+  else{join(sel,p);cur=home(sel);sel=null;change()}
+  strip();info()
+}
+function go(i){const s=$('stage');i=Math.min(i,s.children.length-1);s.scrollTo({left:i*s.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+// Full-size JPEG, made from the original file one at a time to spare the phone's memory
+function make(i){
+  if(cache.has(i))return cache.get(i);
+  const post=posts[i],g=post.ph,v=ver,p=(async()=>{
+    const ims=[];if(words(post))await loadFont();for(const x of g)ims.push(await open(x.file));
+    if(v!==ver)throw new Error('stale');
+    const c=compose(ims,post,OUT,ratio()),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));
+    c.width=c.height=1;ims.forEach(m=>m.src='');if(!b)throw new Error('encode');return b})();
+  cache.clear();cache.set(i,p);p.catch(()=>{if(cache.get(i)===p)cache.delete(i)});return p
+}
+// On its own web address (not inside Claude) the page can use the phone's share menu, which takes many photos at once
+const WEB=self===top&&!window.claude;
+// Returns true when handed over, false when the phone wants a fresh tap first
+async function give(files){
+  if(navigator.canShare?.({files})){
+    try{await navigator.share({files});return true}
+    catch(e){if(e.name==='NotAllowedError'||e.name==='InvalidStateError')return false;throw{code:e.name==='AbortError'?'declined':'unavailable'}}
+  }
+  const one=files.length>1?{name:'photos.zip',blob:await zip(files.map(f=>({name:f.name,blob:f})))}:{name:files[0].name,blob:files[0]};
+  const a=document.createElement('a'),u=URL.createObjectURL(one.blob);a.href=u;a.download=one.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);return true
+}
+const jpg=(blob,i)=>new File([blob],`${String(i+1).padStart(2,'0')}-${posts[i].ph[1]?'pair':'border'}.jpg`,{type:'image/jpeg'});
+function hold(blob){return new Promise(res=>{const u=URL.createObjectURL(blob),d=$('hold');$('holdimg').src=u;d.showModal();d.onclose=()=>{URL.revokeObjectURL(u);res()}})}
+async function save(){
+  if(busy)return;const i=cur,v=ver;busy=true;msg='';bar();let ok=false;
+  try{
+    const blob=await make(i);
+    if(WEB){try{ok=await give([jpg(blob,i)]);if(!ok)msg='Ready. Tap Save once more.'}catch(e){if(e.code==='declined')msg='Not saved. Tap Save to try again.';else{await hold(blob);ok=true}}}
+    else{if(!dl)await Promise.race([dlReady,new Promise(r=>setTimeout(r,4000))]);
+    if(!dl){await hold(blob);ok=true}
+    else try{await dl.save({filename:`${posts[i].ph[1]?'pair':'border'}-${i+1}.jpg`,data:blob});ok=true}
+    catch(e){
+      if(e?.code==='declined')msg='Not saved. Tap Save to try again.';
+      else if(e?.code==='rate_limited')msg='Wait a few seconds, then tap Save again.';
+      else{await hold(blob);ok=true}
+    }}
+  }catch(e){msg='That one could not be made. Tap Save to try again.'}
+  busy=false;if(msg)show('photos');
+  if(ok&&v===ver){saved.add(i);const n=posts.length;for(let k=1;k<n;k++){const j=(i+k)%n;if(!saved.has(j)){go(j);make(j).catch(()=>{});break}}}
+  bar();info()
+}
+const blurUi=()=>{const on=S.col==='blur';$('blurs').hidden=!on;$('panel').classList.toggle('tall',on&&tab==='colour'||tab==='text');$('to').value=S.tsize;$('uo').value=S.blur;$('lo').value=(S.light>0?'+':'')+S.light};
+const CRC=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n});
+// One zip holding every photo as it is (JPEGs don't shrink further)
+async function zip(files){
+  const parts=[],dir=[],d=new Date(),time=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,date=d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate();let at=0,dirLen=0;
+  for(const {name,blob} of files){
+    const b=new Uint8Array(await blob.arrayBuffer()),n=new TextEncoder().encode(name);let c=-1;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);c=~c>>>0;
+    const head=(central)=>{const v=new DataView(new ArrayBuffer(central?46:30));let o=0;const w2=x=>{v.setUint16(o,x,true);o+=2},w4=x=>{v.setUint32(o,x,true);o+=4};
+      w4(central?0x02014b50:0x04034b50);if(central)w2(20);w2(20);w2(0);w2(0);w2(time);w2(date);w4(c);w4(b.length);w4(b.length);w2(n.length);w2(0);if(central){w2(0);w2(0);w2(0);w4(0);w4(at)}return v.buffer};
+    dir.push(head(true),n);dirLen+=46+n.length;parts.push(head(false),n,blob);at+=30+n.length+b.length
+  }
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,dirLen,true);e.setUint32(16,at,true);
+  return new Blob([...parts,...dir,e.buffer],{type:'application/zip'})
+}
+let pack=null; // {ver, blob}: reused if the save is cancelled
+async function saveAll(){
+  if(busy)return;const v=ver,n=posts.length,say=t=>$('bulkt').textContent=t,d=$('bulk');busy=true;bar();
+  $('bulkgo').hidden=true;$('bulkp').hidden=false;$('bulkp').max=n;$('bulkp').value=0;if(!d.open)d.showModal();
+  try{
+    if(pack?.ver!==v){
+      pack=null;const files=[];
+      for(let i=0;i<n;i++){say(`Making photo ${i+1} of ${n}`);const blob=await make(i);if(!d.open||v!==ver)return;files.push({name:`${String(i+1).padStart(2,'0')}-${posts[i].ph[1]?'pair':'border'}.jpg`,blob});$('bulkp').value=i+1}
+      if(WEB)pack={ver:v,files:files.map((f,i)=>jpg(f.blob,i))};
+      else{const blob=await zip(files);if(!d.open||v!==ver)return;pack={ver:v,blob}}
+    }
+    $('bulkp').hidden=true;
+    if(WEB){
+      if(await give(pack.files)){for(let i=0;i<n;i++)saved.add(i);say('Done.')}
+      else say(`All ${n} photos are ready. Tap Save all, then Save ${n} Images.`);
+      return
+    }
+    say(`All ${n} photos are ready in one zip file.`);
+    if(!dl)await Promise.race([dlReady,new Promise(r=>setTimeout(r,4000))]);
+    if(!dl)throw{code:'unavailable'};
+    await dl.save({filename:'photos.zip',data:pack.blob});
+    for(let i=0;i<n;i++)saved.add(i);say(`All ${n} photos sent as one zip file.`)
+  }catch(e){
+    $('bulkp').hidden=true;
+    say(e?.code==='declined'?'Not saved. Tap Save all to try again.':e?.code==='rate_limited'?'Wait a few seconds, then tap Save all again.':e?.code?"They can't be saved together here. Close this and tap Save for each photo.":'One photo could not be made. Tap Save all to try again.')
+  }finally{busy=false;$('bulkgo').hidden=false;$('bulkgo').textContent=saved.size===n?'Save all again':'Save all';bar()}
+}
+function show(t){tab=t;blurUi();for(const [k] of TABS){$('p-'+k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}place();if(t==='style'||t==='colour')thumbs()}
+function thumbs(){
+  const p=posts[0].ph[0],one={ph:[{prev:p.prev,r:p.r}]},old={...S};
+  for(const [k] of STYLES){S={...old,style:k,border:14,gap:0,col:old.col};const c=compose([p.prev],one,176,44/48);const t=$('y-'+k).parentElement.querySelector('canvas');t.width=c.width;t.height=c.height;t.getContext('2d').drawImage(c,0,0)}
+  for(const k of ['blur','match']){S={...old,style:'clean',col:k,border:50};const c=compose([p.prev],one,84,1);$('k-'+k).parentElement.querySelector('b').style.backgroundImage=`url(${c.toDataURL()})`}
+  S=old;$('k-custom').parentElement.querySelector('b').style.background=S.col==='custom'?S.custom:'conic-gradient(red,#fd0,#0c6,#0bf,#63f,#f0a,red)'
+}
+$('tabs').innerHTML=TABS.map(([k,t,d])=>`<button role="tab" id="t-${k}" aria-controls="p-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join('');
+for(const [k] of TABS)$('t-'+k).onclick=()=>show(k);
+$('shapes').innerHTML=SHAPES.map(([k,t,d,r],i)=>{const q=r||.9,s=38/Math.max(q,1/q);return`<label class="opt"><input type="radio" name="shape" id="s-${i}" value="${k}"><em><b style="width:${Math.min(38,38*q)}px;height:${Math.min(38,38/q)}px;${r?'':'border-style:dashed'}"></b></em><span>${t}<small>${d}</small></span></label>`}).join('');
+$('styles').innerHTML=STYLES.map(([k,t])=>`<label class="opt"><input type="radio" name="style" id="y-${k}" value="${k}"><em><canvas></canvas></em>${t}</label>`).join('');
+$('cols').innerHTML=COLS.map(([k,t])=>`<label class="opt"><input type="radio" name="col" id="k-${k.replace('#','')}" value="${k}"><em><b style="${k[0]==='#'?'background:'+k:''}"></b></em>${t}${k==='custom'?'<input type="color" id="custom" aria-label="Pick any colour">':''}</label>`).join('');
+const radios=(name,get,set)=>{for(const r of document.querySelectorAll(`[name=${name}]`)){r.checked=r.value===get();r.onchange=()=>{set(r.value);change()}}};
+radios('shape',()=>S.shape,v=>{S.shape=v;offer='';msg='';if(paired){sel=null;pairUp();if(v==='1:1')offer='sq';strip()}});
+$('fonts').innerHTML=FONTS.map(([k,w,n,g],i)=>`<label class="font" style="font-family:'${n}',${g};font-weight:${w.replace('italic ','')};${w[0]==='i'?'font-style:italic':''}"><input type="radio" name="font" id="f-${i}" value="${k}">${k}</label>`).join('');
+$('txt').insertAdjacentHTML('beforeend',INKS.map(([k,t],i)=>`<label class="ink"><input type="radio" name="ink" id="i-${i}" value="${k}" aria-label="${t}"><b style="background:${k==='auto'?'linear-gradient(90deg,#fff 50%,#000 50%)':k==='custom'?'conic-gradient(red,#fd0,#0c6,#0bf,#63f,#f0a,red)':k}"></b>${k==='custom'?'<input type="color" id="inkc" aria-label="Pick a text colour">':''}</label>`).join(''));
+const loadFont=()=>document.fonts.load(fontOf(40),words(posts[cur])?.t||'A').catch(()=>{});
+radios('font',()=>S.font,v=>{S.font=v;loadFont().then(()=>change())});radios('ink',()=>S.ink,v=>S.ink=v);
+$('inkc').value=S.inkc;$('inkc').onclick=$('inkc').oninput=()=>{S.inkc=$('inkc').value;S.ink='custom';$('i-3').checked=true;soon()};
+$('words').onblur=()=>scrollTo(0,0); // iPhones can leave the page shifted after the keyboard closes
+$('words').oninput=()=>{const post=posts[cur],t=$('words').value,o=words(post)||(post.ph[0].text??={});o.t=t;soon(true);loadFont().then(()=>soon(true))};
+{const e=$('grab');let d=null;const move=(x,y)=>{const o=words(posts[cur]);if(!o)return;const lim=v=>Math.min(1,Math.max(0,v));o.x=Math.abs(x-.5)<.02?.5:lim(x);o.y=lim(y);soon(true)};
+const mid=()=>{const b=posts[cur].box;return[b[0]+b[2]/2,b[1]+b[3]/2]};
+e.onpointerdown=v=>{v.preventDefault();e.setPointerCapture(v.pointerId);d=[v.clientX,v.clientY,...mid()]};
+e.onpointermove=v=>{if(d)move(d[2]+(v.clientX-d[0])/$('stage').clientWidth,d[3]+(v.clientY-d[1])/$('stage').clientHeight)};
+e.onpointerup=e.onpointercancel=()=>d=null;
+e.onkeydown=v=>{const k={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[v.key];if(k){v.preventDefault();const m=mid();move(m[0]+k[0],m[1]+k[1])}}}
+radios('style',()=>S.style,v=>S.style=v);radios('col',()=>S.col,v=>{S.col=v;blurUi();thumbs()});
+$('custom').value=S.custom;$('custom').onclick=$('custom').oninput=()=>{S.custom=$('custom').value;S.col='custom';$('k-custom').checked=true;blurUi();thumbs();change()};
+for(const k of ['border','gap','blur','light','tsize']){$(k).value=S[k];$(k).oninput=e=>{S[k]=+e.target.value;blurUi();soon()}}
+inp.onchange=async()=>{const f=[...inp.files];if(!f.length)return;inp.disabled=true;await add(f);inp.value='';inp.disabled=false};
+const act=(id,fn)=>$(id).onclick=()=>{msg='';offer='';fn();change();strip()};
+const drop=()=>{const i=home(sel);posts[i].ph=posts[i].ph.filter(p=>p!==sel);posts[i].dir=null;posts[i].hand=false;if(!posts[i].ph.length)posts.splice(i,1);if(!posts.length)demo();sel=null};
+const autoPair=()=>{sel=null;cur=0;paired=true;sq='';const made=pairUp(),R=auto()?1:ratio(),f=posts.filter(p=>!p.hand&&!p.ph[1]).map(p=>p.ph[0]);show('photos');
+  if(made){if(S.shape==='1:1')offer='sq';return}
+  if(f.length<2)msg=flat().length<2?'Add one more photo to make a pair.':'Nothing left to pair.';
+  else if(R<1&&f.filter(p=>p.r<=1).length>1){msg='Verticals fill a tall post alone.';offer='wide'}
+  else if(R>1&&f.filter(p=>p.r>1).length>1){msg='Horizontals fill a wide post alone.';offer='tall'}
+  else msg='No good match. Tap two to pair them.'};
+act('auto',autoPair);
+act('turn',()=>{S.shape=$('turn').textContent==='Use portrait'?'4:5':'wide';for(const r of document.querySelectorAll('[name=shape]'))r.checked=r.value===S.shape;autoPair()});
+for(const k of ['row','col','one'])act('sq-'+k,()=>{sq=k;cur=0;pairUp();offer='sq'});
+act('unpair',()=>{posts=flat().map(p=>({ph:[p]}));paired=false;cur=0});
+act('dir',()=>{const p=posts[home(sel)];p.dir=stacked(p,ratio())?'row':'col';p.hand=true});
+act('swap',()=>{const p=posts[home(sel)];p.ph.reverse();p.hand=true});
+act('split',()=>{const i=home(sel);posts.splice(i,1,...posts[i].ph.map(p=>({ph:[p],hand:true})));sel=null});
+act('remove',drop);act('clear',()=>{demo();sel=null;cur=0});
+$('name').value=S.name;$('name').oninput=()=>{S.name=$('name').value;keep()};$('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('stage').onscroll=()=>{const s=$('stage'),i=Math.round(s.scrollLeft/s.clientWidth);if(i!==cur&&i<s.children.length){cur=i;bar()}place()};
+$('stage').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(Math.max(0,cur+d))}};
+$('how').hidden=WEB;$('save').onclick=save;$('all').onclick=$('bulkgo').onclick=saveAll;$('bulkx').onclick=()=>$('bulk').close();$('holdok').onclick=()=>$('hold').close();
+const ro=new ResizeObserver(fit);ro.observe($('view'));
+show('photos');change();
+}
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
