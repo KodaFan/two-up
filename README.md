@@ -42,8 +42,10 @@ Photos are processed on your device and aren't uploaded. The app loads its fonts
 
 If something breaks, [open an issue](https://github.com/KodaFan/two-up/issues) and say which phone and browser you're using.
 
-## Copyright
+## About this project
 
-Copyright © 2026 KodaFan. Free to use, including for paid posts. Don't sell it or publish it as your own. Full terms are in [LICENSE](LICENSE).
+**Yes, this is vibe coded.** I made Two Up with Claude because I wanted it for my own photos.
 
-Two Up is not affiliated with or endorsed by Instagram or Meta.
+I don't want your money. Use it, change it, build on it. Just credit KodaFan and don't sell it. Two Up is still mine: © 2026 KodaFan.
+
+The full terms are in [LICENSE](LICENSE). Two Up is not affiliated with or endorsed by Instagram or Meta.
